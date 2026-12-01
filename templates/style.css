@@ -50,9 +50,12 @@ button.check:hover::after { content:"✓"; position:absolute; inset:0; font-size
 .morebtn, .mlogout { display:none; }
 .morepanel { display:contents; }
 @media (max-width:760px) {
-  .app { flex-direction:column; }
-  /* barra de abas fixa embaixo; o resto do menu abre em "Mais" */
-  .side { width:100%; height:auto; position:fixed; left:0; right:0; bottom:0; top:auto; z-index:20; flex-direction:row; padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--side); }
+  /* a página não rola; só o conteúdo rola e a barra é a última linha da tela
+     (evita a barra "solta" do iOS com position:fixed) */
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; }
+  .app { flex-direction:column; height:100vh; height:100dvh; min-height:0; }
+  main { flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+  .side { order:2; flex:0 0 auto; width:100%; height:auto; position:relative; top:auto; z-index:20; flex-direction:row; padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--side); }
   .brand, .logout { display:none; }
   .side nav { flex-direction:row; width:100%; justify-content:space-around; gap:0; }
   .side nav a, .morebtn { flex:1; flex-direction:column; align-items:center; justify-content:center; gap:.15rem; font-size:.72rem; padding:.35rem .2rem; position:relative; white-space:nowrap; border-radius:12px; }
@@ -60,13 +63,13 @@ button.check:hover::after { content:"✓"; position:absolute; inset:0; font-size
   .morebtn.on, .side nav.open .morebtn { background:var(--acc-soft); color:var(--acc); font-weight:600; }
   .lbl { flex:none; }
   .cnt { position:absolute; top:0; right:calc(50% - 1.6rem); background:var(--lime); color:var(--on-lime); border-radius:99px; padding:0 .35rem; font-size:.65rem; font-weight:600; }
-  .morepanel { display:none; position:fixed; right:.6rem; bottom:calc(4.6rem + env(safe-area-inset-bottom)); background:var(--card); border:1px solid var(--line); border-radius:14px; padding:.4rem; box-shadow:0 8px 28px rgba(0,0,0,.22); flex-direction:column; min-width:13rem; }
+  .morepanel { display:none; position:absolute; right:.6rem; bottom:calc(100% + .4rem); background:var(--card); border:1px solid var(--line); border-radius:14px; padding:.4rem; box-shadow:0 8px 28px rgba(0,0,0,.22); flex-direction:column; min-width:13rem; }
   .side nav.open .morepanel { display:flex; }
   .side nav .morepanel a { flex:none; flex-direction:row; justify-content:flex-start; gap:.75rem; font-size:1rem; padding:.7rem .8rem; }
   .side nav .morepanel a .lbl { flex:1; }
   .side nav .morepanel a .cnt { position:static; margin-left:auto; }
   .mlogout { display:block; border-top:1px solid var(--line); margin-top:.3rem; padding:.3rem .5rem; }
-  main { padding:1.2rem 1rem calc(6rem + env(safe-area-inset-bottom)); } h1 { font-size:1.4rem; }
+  main { padding:1.2rem 1rem 2rem; } h1 { font-size:1.4rem; }
 }
 
 /* cores por contexto: sempre a mesma cor para o mesmo nome */
