@@ -322,6 +322,22 @@ def test_api_today_titles_public_optin(client, monkeypatch):
     assert set(data) == {"date", "count", "titles"}
 
 
+def test_api_today_titles_ignores_carried_over(client, monkeypatch):
+    import sqlite3
+    if client.application.config["DATABASE_URL"]:
+        pytest.skip("só sqlite")
+    t = login(client)
+    a = _next_item(client, t, "de hoje")
+    b = _next_item(client, t, "de ontem")
+    post(client, f"/items/{a}/today", t, on="1", next="/next")
+    post(client, f"/items/{b}/today", t, on="1", next="/next")
+    with sqlite3.connect(client.application.config["DB_PATH"]) as c:
+        c.execute("UPDATE items SET focus_on='2020-01-01' WHERE id=?", (b,))
+    monkeypatch.setenv("WIDGET_PUBLIC", "1")
+    data = client.application.test_client().get("/api/today/titulos").get_json()
+    assert data["titles"] == ["de hoje"]
+
+
 def test_new_context_from_form(client):
     t = login(client)
     post(client, "/capture", t, title="reformar portas")
