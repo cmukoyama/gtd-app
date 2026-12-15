@@ -565,16 +565,16 @@ def create_app(config=None):
 
     @app.get("/api/today/titulos")
     def api_today_titles():
-        """Só os títulos de Hoje, sem login, para o widget do iPhone.
+        """Só os títulos escolhidos para hoje (sem as de dias anteriores), sem login, para o widget do iPhone.
         Só existe com WIDGET_PUBLIC=1; sem a variável responde 404."""
         if os.environ.get("WIDGET_PUBLIC") != "1":
             abort(404)
         t = local_today().isoformat()
         rows = db().execute(
             """SELECT i.title FROM items i
-               WHERE i.status='next' AND i.focus_on IS NOT NULL AND i.focus_on <= ?
-               ORDER BY (i.focus_on < ?), i.priority, (i.due IS NULL), i.due, i.id""",
-            (t, t)).fetchall()
+               WHERE i.status='next' AND i.focus_on = ?
+               ORDER BY i.priority, (i.due IS NULL), i.due, i.id""",
+            (t,)).fetchall()
         titles = [r["title"] for r in rows]
         return jsonify({"date": t, "count": len(titles), "titles": titles})
 
