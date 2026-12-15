@@ -305,6 +305,23 @@ def test_api_today_token(client, monkeypatch):
     assert anon.get("/api/today?token=segredo-123").get_json()["count"] == 1
 
 
+def test_api_today_titles_public_optin(client, monkeypatch):
+    t = login(client)
+    a = _next_item(client, t, "ligar para cliente", minutes="15", context="telefone")
+    _next_item(client, t, "fora de hoje")
+    post(client, f"/items/{a}/today", t, on="1", next="/next")
+    anon = client.application.test_client()
+    monkeypatch.delenv("WIDGET_PUBLIC", raising=False)
+    assert anon.get("/api/today/titulos").status_code == 404
+    monkeypatch.setenv("WIDGET_PUBLIC", "1")
+    r = anon.get("/api/today/titulos")
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["count"] == 1
+    assert data["titles"] == ["ligar para cliente"]
+    assert set(data) == {"date", "count", "titles"}
+
+
 def test_new_context_from_form(client):
     t = login(client)
     post(client, "/capture", t, title="reformar portas")
